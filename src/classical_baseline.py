@@ -54,3 +54,39 @@ def guided_search(self, weights: np.ndarray, max_queries: int) -> dict:
                     "found_true": bool(self.y_true[idx] == 1),
                 }
         return {"queries": budget, "found_oracle": False, "found_true": False}
+
+def beta_enhanced_search(
+        self, prior_probs: np.ndarray, max_queries: int, strength: float = 5.0
+    ) -> dict:
+        """Búsqueda adaptativa con distribuciones Beta y muestreo de Thompson."""
+        priors = np.asarray(prior_probs, dtype=float)
+        if priors.shape != (self.N,):
+            raise ValueError(f"prior_probs debe tener forma ({self.N},).")
+        priors = np.clip(priors, 1e-6, 1.0 - 1e-6)
+
+        alphas = priors * strength + 0.5
+        betas = (1.0 - priors) * strength + 0.5
+        visited = np.zeros(self.N, dtype=bool)
+
+        budget = max(0, min(int(max_queries), self.N))
+        queries = 0
+
+        for _ in range(budget):
+            if np.all(visited):
+                break
+            samples = self.rng.beta(alphas, betas)
+            samples[visited] = -1.0
+            idx = int(np.argmax(samples))
+            visited[idx] = True
+            queries += 1
+
+            if self.y_pred[idx] == 1:
+                alphas[idx] += 1.0
+                return {
+                    "queries": queries,
+                    "found_oracle": True,
+                    "found_true": bool(self.y_true[idx] == 1),
+                }
+            betas[idx] += 1.0
+
+        return {"queries": queries, "found_oracle": False, "found_true": False}
