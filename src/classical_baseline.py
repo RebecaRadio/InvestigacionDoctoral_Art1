@@ -17,21 +17,21 @@ class ClassicalBaselines:
     def uniform_search(self, max_queries: int) -> dict:
         """Búsqueda aleatoria sin reemplaxzo hasta encontrar un mercado"""
 
-    budget = max(0, min(int(max_queries), self.N))
-    if budget == 0:
-    return {"queries": 0, "found_oracle": False, "found_true": False}
+        budget = max(0, min(int(max_queries), self.N))
+        if budget == 0:
+            return {"queries": 0, "found_oracle": False, "found_true": False}
 
-    order = self.rng.permutations (self.N)[:budget]
-    for q, idx in enumerate (order, start=1):
-        if self.y_pred[idx] == 1: 
-            return {
+        order = self.rng.permutation(self.N)[:budget]
+        for q, idx in enumerate(order, start=1):
+            if self.y_pred[idx] == 1: 
+                return {
                 "queries": q, 
                 "found_oracle": True, 
                 "found_true": bool(self.y_true[idx] == 1), 
-            } 
-            return {"queries": budget, "found_oracle": False, "found_true": False}
+                } 
+                return {"queries": budget, "found_oracle": False, "found_true": False}
 
-def guided_search(self, weights: np.ndarray, max_queries: int) -> dict:
+    def guided_search(self, weights: np.ndarray, max_queries: int) -> dict:
         """Búsqueda ponderada sin reemplazo usando los mismos pesos previos que el operador A."""
         w = np.asarray(weights, dtype=float)
         if w.shape != (self.N,):
@@ -55,9 +55,8 @@ def guided_search(self, weights: np.ndarray, max_queries: int) -> dict:
                 }
         return {"queries": budget, "found_oracle": False, "found_true": False}
 
-def beta_enhanced_search(
-        self, prior_probs: np.ndarray, max_queries: int, strength: float = 5.0
-    ) -> dict:
+    def beta_enhanced_search(
+        self, prior_probs: np.ndarray, max_queries: int, strength: float = 5.0) -> dict:
         """Búsqueda adaptativa con distribuciones Beta y muestreo de Thompson."""
         priors = np.asarray(prior_probs, dtype=float)
         if priors.shape != (self.N,):
