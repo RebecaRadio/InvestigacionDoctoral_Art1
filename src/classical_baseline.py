@@ -31,4 +31,26 @@ class ClassicalBaselines:
             } 
             return {"queries": budget, "found_oracle": False, "found_true": False}
 
-    
+def guided_search(self, weights: np.ndarray, max_queries: int) -> dict:
+        """Búsqueda ponderada sin reemplazo usando los mismos pesos previos que el operador A."""
+        w = np.asarray(weights, dtype=float)
+        if w.shape != (self.N,):
+            raise ValueError(f"weights debe tener forma ({self.N},).")
+        w_sum = np.sum(w)
+        if w_sum <= 0.0:
+            raise ValueError("La suma de weights debe ser positiva.")
+        probs = w / w_sum
+
+        budget = max(0, min(int(max_queries), self.N))
+        if budget == 0:
+            return {"queries": 0, "found_oracle": False, "found_true": False}
+
+        order = self.rng.choice(self.N, size=budget, replace=False, p=probs)
+        for q, idx in enumerate(order, start=1):
+            if self.y_pred[idx] == 1:
+                return {
+                    "queries": q,
+                    "found_oracle": True,
+                    "found_true": bool(self.y_true[idx] == 1),
+                }
+        return {"queries": budget, "found_oracle": False, "found_true": False}
