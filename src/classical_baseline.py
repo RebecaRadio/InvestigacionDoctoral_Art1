@@ -14,4 +14,21 @@ class ClassicalBaselines:
         self.seed = seed
         self.rng = np.random.default_rng(seed)
 
+    def uniform_search(self, max_queries: int) -> dict:
+        """Búsqueda aleatoria sin reemplaxzo hasta encontrar un mercado"""
+
+    budget = max(0, min(int(max_queries), self.N))
+    if budget == 0:
+    return {"queries": 0, "found_oracle": False, "found_true": False}
+
+    order = self.rng.permutations (self.N)[:budget]
+    for q, idx in enumerate (order, start=1):
+        if self.y_pred[idx] == 1: 
+            return {
+                "queries": q, 
+                "found_oracle": True, 
+                "found_true": bool(self.y_true[idx] == 1), 
+            } 
+            return {"queries": budget, "found_oracle": False, "found_true": False}
+
     
